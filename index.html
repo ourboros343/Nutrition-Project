@@ -1,0 +1,803 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Nutrition Project Data Sheet</title>
+  <style>
+    :root {
+      --bg: #f6f8fa;
+      --card: #ffffff;
+      --text: #1f2937;
+      --muted: #4b5563;
+      --border: #d1d5db;
+      --accent: #1b6ca8;
+      --accent-light: #e8f2fa;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+    }
+
+    .container {
+      max-width: 1000px;
+      margin: 0 auto;
+      padding: 0 20px;
+    }
+
+    .top-bar {
+      background: var(--accent);
+      color: #fff;
+      padding: 12px 0;
+      position: sticky;
+      top: 0;
+      z-index: 10;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.1);
+    }
+
+    .nav-flex {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+
+    .top-bar h1 {
+      margin: 0;
+      font-size: 1.2rem;
+    }
+
+    .top-bar nav {
+      display: flex;
+      gap: 16px;
+    }
+
+    .top-bar a {
+      color: #fff;
+      text-decoration: none;
+      font-weight: 600;
+      font-size: 0.95rem;
+    }
+
+    .top-bar a:hover {
+      text-decoration: underline;
+    }
+
+    #printBtn {
+      background: #ffffff;
+      color: var(--accent);
+      border: none;
+      padding: 8px 14px;
+      border-radius: 6px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    #printBtn:hover {
+      background: var(--accent-light);
+    }
+
+    .sheet {
+      background: var(--card);
+      margin: 24px auto;
+      padding: 32px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+    }
+
+    .sheet-header {
+      border-bottom: 2px solid var(--text);
+      padding-bottom: 14px;
+      margin-bottom: 24px;
+    }
+
+    .name-line {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 12px;
+      font-weight: 600;
+    }
+
+    .name-line input {
+      flex: 1;
+      border: none;
+      border-bottom: 1px solid var(--text);
+      font-size: 1rem;
+      padding: 4px 6px;
+      outline: none;
+    }
+
+    .sheet-header h2 {
+      margin: 0;
+      font-size: 1.4rem;
+    }
+
+    .sheet-header .sub {
+      font-weight: 400;
+      font-size: 1rem;
+      color: var(--muted);
+    }
+
+    .section-block {
+      margin-bottom: 36px;
+    }
+
+    .section-block h3 {
+      background: var(--accent-light);
+      color: var(--accent);
+      padding: 10px 14px;
+      border-left: 4px solid var(--accent);
+      margin: 0 0 18px 0;
+    }
+
+    .guide-card,
+    .diet-card,
+    .day-card {
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 16px;
+      margin-bottom: 18px;
+      page-break-inside: avoid;
+    }
+
+    .guide-card h4,
+    .diet-card h4,
+    .day-card h4 {
+      margin: 0 0 10px 0;
+      font-size: 1.05rem;
+    }
+
+    .illustration-box {
+      background: #f9fafb;
+      border: 1px dashed var(--border);
+      padding: 10px 12px;
+      margin-bottom: 12px;
+      font-size: 0.92rem;
+      color: var(--muted);
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.92rem;
+    }
+
+    th,
+    td {
+      border: 1px solid var(--border);
+      padding: 8px 10px;
+      text-align: left;
+      vertical-align: top;
+    }
+
+    th {
+      background: #f3f4f6;
+      font-weight: 600;
+    }
+
+    .reflection-box p {
+      margin: 14px 0;
+      line-height: 1.7;
+    }
+
+    .fill {
+      border-bottom: 1px solid var(--text);
+      font-weight: 600;
+      padding: 0 4px;
+    }
+
+    .meal-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+      margin-bottom: 12px;
+    }
+
+    .meal-box h5 {
+      margin: 0 0 6px 0;
+      font-size: 0.95rem;
+      color: var(--accent);
+    }
+
+    .total-cals {
+      font-weight: 700;
+      text-align: right;
+      padding-top: 6px;
+      border-top: 1px solid var(--border);
+    }
+
+    @media (max-width: 700px) {
+      .meal-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media print {
+      body {
+        background: #ffffff;
+      }
+      .no-print {
+        display: none;
+      }
+      .sheet {
+        border: none;
+        margin: 0;
+        padding: 0;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header class="top-bar no-print">
+    <div class="container nav-flex">
+      <h1>Nutrition Project</h1>
+      <nav>
+        <a href="#part1">Part 1</a>
+        <a href="#part2">Part 2</a>
+        <a href="#part3">Part 3</a>
+        <a href="#part4">Part 4</a>
+      </nav>
+      <button id="printBtn" type="button">Print Data Sheet</button>
+    </div>
+  </header>
+
+  <main class="container sheet">
+    <div class="sheet-header">
+      <div class="name-line">
+        <label for="studentName">Name:</label>
+        <input type="text" id="studentName" placeholder="Enter your full name" />
+      </div>
+      <h2>Nutrition Project Data Sheet <span class="sub">— Be sure to include this sheet as part of your project</span></h2>
+    </div>
+
+    <!-- PART 1 -->
+    <section id="part1" class="section-block">
+      <h3>Part 1 (30 Points): Historical USDA Food Guides</h3>
+
+      <div class="guide-card">
+        <h4>1. 1916 to 1930s: "Food for Young Children" and "How to Select Food"</h4>
+        <div class="illustration-box">
+          <strong>Illustration:</strong> Early USDA Farmers' Bulletin covers (Bulletin No. 717 showing a child at a table with milk; Bulletin No. 144 showing baskets of produce and milk).
+        </div>
+        <table>
+          <thead><tr><th>Pros</th><th>Cons</th></tr></thead>
+          <tbody>
+            <tr>
+              <td>Introduced science-based nutrition guidance to everyday households; highlighted staple groups like milk, cereals, produce, fats/sugars, and proteins.</td>
+              <td>Focused heavily on child feeding and basic food availability; lacked specific serving sizes, calorie context, or limits on saturated fat, sodium, and added sugars.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="guide-card">
+        <h4>2. 1940s: A Guide to Good Eating (Basic Seven)</h4>
+        <div class="illustration-box">
+          <strong>Illustration:</strong> A circular wheel divided into seven wedges representing leafy green/yellow vegetables, citrus/tomatoes, potatoes/other produce, milk, meat/eggs/legumes, bread/cereals, and butter/fortified margarine.
+        </div>
+        <table>
+          <thead><tr><th>Pros</th><th>Cons</th></tr></thead>
+          <tbody>
+            <tr>
+              <td>Expanded variety to seven distinct categories during WWII rationing and encouraged nutrient-dense produce and fortified fats.</td>
+              <td>Overly complex to remember and apply daily; did not specify serving counts or portion sizes per group.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="guide-card">
+        <h4>3. 1956 to 1970s: Food for Fitness, A Daily Food Guide (Basic Four)</h4>
+        <div class="illustration-box">
+          <strong>Illustration:</strong> Four blocks showing Milk, Meat, Vegetables &amp; Fruits, and Bread &amp; Cereals with minimum daily serving counts.
+        </div>
+        <table>
+          <thead><tr><th>Pros</th><th>Cons</th></tr></thead>
+          <tbody>
+            <tr>
+              <td>Much simpler to remember than the Basic Seven and introduced clearer minimum serving guidelines.</td>
+              <td>Omitted an explicit group for fats, oils, and sweets; overemphasis on animal products and dairy contributed to higher saturated fat intake.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="guide-card">
+        <h4>4. 1979: Hassle-Free Daily Food Guide</h4>
+        <div class="illustration-box">
+          <strong>Illustration:</strong> Four core groups (Vegetable-Fruit, Milk-Cheese, Meat-Poultry-Fish-Beans, Cereal-Baked Goods) plus a fifth "Others" category for fats, sweets, and alcohol.
+        </div>
+        <table>
+          <thead><tr><th>Pros</th><th>Cons</th></tr></thead>
+          <tbody>
+            <tr>
+              <td>Acknowledged "extras" (fats, sweets, treats) in moderation rather than ignoring them while keeping the familiar four core groups.</td>
+              <td>Relied on broad serving ranges without individualized calorie levels or guidance on whole vs. refined grains.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="guide-card">
+        <h4>5. 1984: Food Wheel: A Pattern for Daily Food Choices</h4>
+        <div class="illustration-box">
+          <strong>Illustration:</strong> A circular wheel with five wedges (Fruits, Vegetables, Grains, Meat/Beans/Eggs, Milk/Yogurt/Cheese) and a bottom band for fats, sweets, and alcohol, showing serving ranges by calorie level.
+        </div>
+        <table>
+          <thead><tr><th>Pros</th><th>Cons</th></tr></thead>
+          <tbody>
+            <tr>
+              <td>Tailored serving ranges to different energy needs and clearly separated discretionary fats and sweets from core nutrient groups.</td>
+              <td>Visual wheel felt cluttered and harder to read at a glance; required users to estimate their own calorie bracket.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="guide-card">
+        <h4>6. 1992: Food Guide Pyramid</h4>
+        <div class="illustration-box">
+          <strong>Illustration:</strong> A 3D triangle with Bread/Cereal/Rice/Pasta at the base (6–11 servings), Vegetables (3–5) and Fruits (2–4) above, Milk (2–3) and Meat/Beans (2–3) next, and Fats/Oils/Sweets at the tip.
+        </div>
+        <table>
+          <thead><tr><th>Pros</th><th>Cons</th></tr></thead>
+          <tbody>
+            <tr>
+              <td>Iconic visual hierarchy intuitively showed eating more from the base and less from the tip; widely recognized in schools.</td>
+              <td>Did not distinguish whole grains from refined grains or healthy unsaturated fats from saturated fats; serving sizes were smaller than typical portions.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="guide-card">
+        <h4>7. 2005: MyPyramid Food Guidance System</h4>
+        <div class="illustration-box">
+          <strong>Illustration:</strong> A vertical pyramid with six colored bands (Grains, Vegetables, Fruits, Oils, Milk, Meat &amp; Beans) and a person climbing steps on the left side.
+        </div>
+        <table>
+          <thead><tr><th>Pros</th><th>Cons</th></tr></thead>
+          <tbody>
+            <tr>
+              <td>Added physical activity (the steps) and personalized online planning tools; differentiated oils from solid fats.</td>
+              <td>Abstract colored stripes made portion sizes hard to read without a website, and many consumers found it confusing.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="guide-card">
+        <h4>8. 2011: MyPlate</h4>
+        <div class="illustration-box">
+          <strong>Illustration:</strong> A dinner plate split into four sections—Fruits (red), Vegetables (green), Grains (orange), and Protein (purple)—paired with a side circle for Dairy (blue).
+        </div>
+        <table>
+          <thead><tr><th>Pros</th><th>Cons</th></tr></thead>
+          <tbody>
+            <tr>
+              <td>Immediately relatable visual model of an actual meal plate; reinforces filling half the plate with fruits and vegetables.</td>
+              <td>Less detailed on exact daily gram/ounce targets, types of fats, or physical activity and hydration on the main graphic.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- PART 2 -->
+    <section id="part2" class="section-block">
+      <h3>Part 2 (30 Points): 10 Popular Diet Plans</h3>
+
+      <div class="diet-card">
+        <h4>Atkins Diet</h4>
+        <p><strong>This diet states that</strong> reducing carbohydrates—starting with a very low-carb induction phase and gradually reintroducing carbs—shifts the body toward burning fat for fuel.</p>
+        <table>
+          <thead><tr><th>Pros</th><th>Cons</th></tr></thead>
+          <tbody>
+            <tr>
+              <td>Often produces rapid early weight loss, reduces refined sugar cravings, and emphasizes whole proteins and non-starchy vegetables.</td>
+              <td>Early phases can cause fatigue, headaches, or constipation; strict carb limits can be hard to sustain long-term.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="diet-card">
+        <h4>Keto Diet</h4>
+        <p><strong>This diet states that</strong> eating a high-fat, very-low-carbohydrate, moderate-protein diet keeps the body in nutritional ketosis so fat and ketones serve as primary energy sources.</p>
+        <table>
+          <thead><tr><th>Pros</th><th>Cons</th></tr></thead>
+          <tbody>
+            <tr>
+              <td>Can help lower blood sugar spikes, reduce appetite, and support short-term fat loss.</td>
+              <td>Restrictive food list can lead to low fiber intake and micronutrient gaps; high saturated fat intake may raise LDL cholesterol.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="diet-card">
+        <h4>Paleo Diet</h4>
+        <p><strong>This diet states that</strong> people should eat foods presumed to resemble pre-agricultural diets (lean meats, fish, eggs, vegetables, fruits, nuts, seeds) while excluding grains, legumes, dairy, and processed foods.</p>
+        <table>
+          <thead><tr><th>Pros</th><th>Cons</th></tr></thead>
+          <tbody>
+            <tr>
+              <td>Cuts out ultra-processed foods and added sugars while prioritizing whole, minimally processed foods.</td>
+              <td>Eliminates nutrient-dense staples like whole grains, beans, and dairy; can be expensive and difficult when dining out.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="diet-card">
+        <h4>Weight Watchers Diet</h4>
+        <p><strong>This diet states that</strong> assigning point values to foods based on calories, saturated fat, sugar, and protein—paired with coaching or community support—guides sustainable weight management.</p>
+        <table>
+          <thead><tr><th>Pros</th><th>Cons</th></tr></thead>
+          <tbody>
+            <tr>
+              <td>Flexible with no strictly banned foods, making social eating and long-term adherence easier.</td>
+              <td>Requires ongoing tracking and a paid membership; point systems can sometimes encourage "gaming" low-point processed snacks.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="diet-card">
+        <h4>Vegetarian Diet</h4>
+        <p><strong>This diet states that</strong> excluding meat, poultry, and seafood while eating plant foods (and optionally eggs and dairy) supports health and lowers saturated fat intake.</p>
+        <table>
+          <thead><tr><th>Pros</th><th>Cons</th></tr></thead>
+          <tbody>
+            <tr>
+              <td>Naturally higher in fiber and antioxidants; associated with lower risks of heart disease and type 2 diabetes.</td>
+              <td>Requires planning for complete protein, iron, zinc, and vitamin B12; vegetarian junk food still adds excess calories.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="diet-card">
+        <h4>Vegan Diet</h4>
+        <p><strong>This diet states that</strong> excluding all animal products (meat, poultry, fish, dairy, eggs, honey) and relying exclusively on plant foods promotes health and lowers environmental impact.</p>
+        <table>
+          <thead><tr><th>Pros</th><th>Cons</th></tr></thead>
+          <tbody>
+            <tr>
+              <td>High in fiber and phytonutrients; supports heart health and encourages diverse plant proteins like lentils and tofu.</td>
+              <td>Vitamin B12 supplementation or fortified foods are essential; higher risk of shortfalls in calcium, vitamin D, and omega-3s without planning.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="diet-card">
+        <h4>Mediterranean Diet</h4>
+        <p><strong>This diet states that</strong> basing meals on vegetables, fruits, whole grains, legumes, nuts, and olive oil—with moderate fish, poultry, and dairy, and limited red meat—supports lifelong health.</p>
+        <table>
+          <thead><tr><th>Pros</th><th>Cons</th></tr></thead>
+          <tbody>
+            <tr>
+              <td>Strongly backed by research for heart, brain, and metabolic health; flavorful, flexible, and sustainable.</td>
+              <td>Olive oil, nuts, and seeds are calorie-dense, so portion sizes still matter; requires regular grocery prep and cooking.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="diet-card">
+        <h4>Dash Diet</h4>
+        <p><strong>This diet states that</strong> emphasizing potassium-, calcium-, and magnesium-rich foods (produce, whole grains, low-fat dairy, lean proteins) while limiting sodium and added sugars lowers blood pressure.</p>
+        <table>
+          <thead><tr><th>Pros</th><th>Cons</th></tr></thead>
+          <tbody>
+            <tr>
+              <td>Proven effective for lowering blood pressure and supporting heart health without banning major food groups.</td>
+              <td>Reducing sodium requires reading labels and cooking at home; meals can feel bland until taste buds adjust.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="diet-card">
+        <h4>South Beach Diet</h4>
+        <p><strong>This diet states that</strong> a phased low-glycemic plan—cutting sugars and starches for two weeks before reintroducing whole grains and fruits—promotes weight loss and blood sugar control.</p>
+        <table>
+          <thead><tr><th>Pros</th><th>Cons</th></tr></thead>
+          <tbody>
+            <tr>
+              <td>Shifts focus toward "good carbs" and "good fats" while encouraging lean proteins and high-fiber vegetables.</td>
+              <td>Phase 1 is unnecessarily restrictive and can cause temporary sluggishness; multi-phase rules can feel complicated.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="diet-card">
+        <h4>Jenny Craig Diet</h4>
+        <p><strong>This diet states that</strong> using portion-controlled prepackaged meals and snacks alongside one-on-one coaching simplifies calorie control for weight loss.</p>
+        <table>
+          <thead><tr><th>Pros</th><th>Cons</th></tr></thead>
+          <tbody>
+            <tr>
+              <td>Removes guesswork around calories and portions during active weight loss and provides structured accountability.</td>
+              <td>Ongoing cost of prepackaged meals can be high; transitioning back to cooking regular groceries requires independent habit practice.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- PART 3 -->
+    <section id="part3" class="section-block">
+      <h3>Part 3 (12 Points): Diet Comparison</h3>
+      <div class="reflection-box">
+        <p>
+          The diet that most closely resembles MyPlate is <span class="fill">the Mediterranean Diet (and DASH Diet)</span> because <span class="fill">both center meals around abundant fruits, vegetables, and whole grains, include lean proteins and dairy/healthy fats in moderation, and avoid extreme elimination of entire food groups.</span>
+        </p>
+        <p>
+          The diet that appears to be the least healthy is <span class="fill">the Keto Diet (or strict early-phase Atkins)</span> because <span class="fill">cutting out entire nutrient-rich food groups like fruits, whole grains, and legumes creates unnecessary fiber and micronutrient gaps, digestive issues, and high rebound risk.</span>
+        </p>
+        <p>
+          The diet that appears to be the most healthy is <span class="fill">the Mediterranean Diet</span> because <span class="fill">it is sustainable long-term, balances all macronutrients and micronutrients, protects heart and metabolic health, and allows flexibility without extreme deprivation.</span>
+        </p>
+      </div>
+    </section>
+
+    <!-- PART 4 -->
+    <section id="part4" class="section-block">
+      <h3>Part 4 (28 Points): 7 Day MyPlate Meal Plan</h3>
+      <div id="mealPlanContainer"></div>
+    </section>
+  </main>
+
+  <script>
+    const mealPlan = [
+      {
+        day: 1,
+        total: 2210,
+        breakfast: [
+          ["Rolled oats cooked in water", "1 cup cooked", 150],
+          ["Blueberries", "1 cup", 85],
+          ["Scrambled large eggs", "2 large", 145],
+          ["1% low-fat milk", "1 cup", 105]
+        ],
+        lunch: [
+          ["Whole-wheat pita bread", "1 large (6.5 in)", 170],
+          ["Roasted turkey breast slices", "4 oz", 120],
+          ["Baby spinach leaves", "2 cups", 15],
+          ["Cherry tomatoes", "1 cup", 25]
+        ],
+        dinner: [
+          ["Baked salmon fillet", "5 oz", 290],
+          ["Steamed brown rice", "1 cup cooked", 215],
+          ["Steamed broccoli florets", "1.5 cups", 50]
+        ],
+        snack: [
+          ["Low-fat plain Greek yogurt", "1 cup", 130],
+          ["Sliced almonds", "0.25 cup", 165],
+          ["Banana", "1 medium", 105]
+        ]
+      },
+      {
+        day: 2,
+        total: 2245,
+        breakfast: [
+          ["Whole-grain toast", "2 slices", 160],
+          ["Mashed avocado", "0.5 cup", 185],
+          ["Sliced strawberries", "1 cup", 50],
+          ["Unsweetened soy milk (fortified)", "1 cup", 105]
+        ],
+        lunch: [
+          ["Quinoa", "1 cup cooked", 220],
+          ["Chickpeas (garbanzo beans)", "0.75 cup", 200],
+          ["Cucumber slices", "1 cup", 15],
+          ["Feta cheese crumbles", "0.25 cup", 100]
+        ],
+        dinner: [
+          ["Grilled chicken breast", "5 oz", 235],
+          ["Roasted sweet potato cubes", "1 cup", 180],
+          ["Sautéed zucchini", "1 cup", 30]
+        ],
+        snack: [
+          ["Apple slices", "1 medium", 95],
+          ["Natural peanut butter", "2 tbsp", 190],
+          ["Pretzel twists", "1 oz", 110]
+        ]
+      },
+      {
+        day: 3,
+        total: 2260,
+        breakfast: [
+          ["Whole-wheat English muffin", "1 muffin", 135],
+          ["Low-fat cottage cheese", "1 cup", 180],
+          ["Pineapple chunks", "1 cup", 80],
+          ["Kefir (plain low-fat)", "1 cup", 110]
+        ],
+        lunch: [
+          ["Whole-grain tortilla", "1 large (10 in)", 210],
+          ["Black beans", "0.75 cup", 170],
+          ["Romaine lettuce", "2 cups", 15],
+          ["Shredded cheddar cheese", "0.25 cup", 115]
+        ],
+        dinner: [
+          ["Pan-seared cod fillet", "6 oz", 180],
+          ["Couscous", "1 cup cooked", 175],
+          ["Roasted asparagus spears", "1 cup", 40],
+          ["Extra-virgin olive oil", "1 tbsp", 120]
+        ],
+        snack: [
+          ["Baby carrots", "1 cup", 50],
+          ["Hummus", "0.5 cup", 200],
+          ["Orange", "1 medium", 60],
+          ["Walnuts", "0.25 cup", 195]
+        ]
+      },
+      {
+        day: 4,
+        total: 2290,
+        breakfast: [
+          ["Bran flakes cereal", "1 cup", 100],
+          ["Raspberries", "1 cup", 65],
+          ["Hard-boiled large eggs", "2 large", 145],
+          ["Reduced-fat (2%) milk", "1 cup", 125]
+        ],
+        lunch: [
+          ["Sourdough bread slices", "2 slices", 190],
+          ["Water-packed chunk light tuna", "4 oz", 100],
+          ["Diced celery", "0.75 cup", 10],
+          ["Light mayonnaise", "1 tbsp", 35]
+        ],
+        dinner: [
+          ["Lean ground turkey (93% lean)", "5 oz", 250],
+          ["Whole-wheat penne pasta", "1.25 cups cooked", 230],
+          ["Marinara sauce", "0.75 cup", 110],
+          ["Steamed green beans", "1 cup", 35]
+        ],
+        snack: [
+          ["Pear", "1 medium", 100],
+          ["Pumpkin seeds (pepitas)", "0.25 cup", 180],
+          ["Air-popped popcorn", "3 cups", 95],
+          ["Dark chocolate square (70%)", "1 oz", 170]
+        ]
+      },
+      {
+        day: 5,
+        total: 2235,
+        breakfast: [
+          ["Buckwheat pancakes", "2 medium (4 in)", 190],
+          ["Pure maple syrup", "1 tbsp", 50],
+          ["Sliced kiwi", "2 medium", 85],
+          ["Lactose-free milk", "1 cup", 110]
+        ],
+        lunch: [
+          ["Lentils (brown/green), cooked", "1 cup", 230],
+          ["Farro", "0.75 cup cooked", 150],
+          ["Diced red bell pepper", "1 cup", 40],
+          ["Goat cheese crumbles", "2 tbsp", 75]
+        ],
+        dinner: [
+          ["Grilled pork tenderloin", "5 oz", 205],
+          ["Yukon gold mashed potatoes", "1 cup", 210],
+          ["Steamed Brussels sprouts", "1 cup", 65]
+        ],
+        snack: [
+          ["Mango chunks", "1 cup", 100],
+          ["Cashews", "0.25 cup", 185],
+          ["Guacamole", "0.5 cup", 195]
+        ]
+      },
+      {
+        day: 6,
+        total: 2250,
+        breakfast: [
+          ["Chia seed pudding", "1 cup", 240],
+          ["Sliced peaches", "1 cup", 60],
+          ["Turkey sausage links", "2 links", 110],
+          ["Vanilla Greek yogurt drink", "1 cup", 130]
+        ],
+        lunch: [
+          ["Rye bread slices", "2 slices", 165],
+          ["Sliced roast beef (lean)", "4 oz", 165],
+          ["Sliced red onion", "0.5 cup", 30],
+          ["Sliced Swiss cheese", "1 slice (1 oz)", 105]
+        ],
+        dinner: [
+          ["Baked tilapia fillet", "6 oz", 220],
+          ["Wild rice blend", "1 cup cooked", 165],
+          ["Sautéed bok choy", "1.5 cups", 20],
+          ["Sesame oil", "1 tbsp", 120]
+        ],
+        snack: [
+          ["Red grapes", "1 cup", 105],
+          ["Pecans", "0.25 cup", 195],
+          ["Edamame (shelled)", "0.75 cup", 140],
+          ["Rice cakes", "2 cakes", 70]
+        ]
+      },
+      {
+        day: 7,
+        total: 2240,
+        breakfast: [
+          ["Whole-grain bagel", "1 small/medium", 210],
+          ["Light cream cheese", "2 tbsp", 60],
+          ["Sliced blackberries", "1 cup", 60],
+          ["Chocolate low-fat milk", "1 cup", 190]
+        ],
+        lunch: [
+          ["Kidney beans", "0.75 cup", 170],
+          ["Barley", "0.75 cup cooked", 140],
+          ["Shredded cabbage", "1.5 cups", 25],
+          ["Shredded mozzarella cheese", "0.25 cup", 85]
+        ],
+        dinner: [
+          ["Grilled shrimp", "6 oz", 170],
+          ["Spaghetti squash", "1.5 cups cooked", 65],
+          ["Pesto sauce", "2 tbsp", 160],
+          ["Roasted eggplant cubes", "1 cup", 35]
+        ],
+        snack: [
+          ["Clementines", "2 small", 70],
+          ["Pistachios (shelled)", "0.25 cup", 170],
+          ["Whole-grain crackers", "6 crackers", 110],
+          ["Sunflower seeds", "0.25 cup", 190]
+        ]
+      }
+    ];
+
+    function buildMealTable(title, items) {
+      const rows = items
+        .map(
+          ([food, portion, cals]) =>
+            `<tr><td>${food}</td><td>${portion}</td><td>${cals}</td></tr>`
+        )
+        .join("");
+      return `
+        <div class="meal-box">
+          <h5>${title}</h5>
+          <table>
+            <thead>
+              <tr><th>Food</th><th>Portion Size</th><th>Calories</th></tr>
+            </thead>
+            <tbody>${rows}</tbody>
+          </table>
+        </div>
+      `;
+    }
+
+    const container = document.getElementById("mealPlanContainer");
+    container.innerHTML = mealPlan
+      .map(
+        (d) => `
+        <div class="day-card">
+          <h4>Day ${d.day}</h4>
+          <div class="meal-grid">
+            ${buildMealTable("Breakfast", d.breakfast)}
+            ${buildMealTable("Lunch", d.lunch)}
+          </div>
+          <div class="meal-grid">
+            ${buildMealTable("Dinner", d.dinner)}
+            ${buildMealTable("Snack (optional)", d.snack)}
+          </div>
+          <div class="total-cals">Total Daily Calories: ${d.total.toLocaleString()} kcal</div>
+        </div>
+      `
+      )
+      .join("");
+
+    document.getElementById("printBtn").addEventListener("click", () => {
+      window.print();
+    });
+  </script>
+</body>
+</html>
